@@ -1,0 +1,160 @@
+"use client";
+
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { api } from "@/lib/api";
+
+type User = { id: string; name: string; email: string; role: "customer" | "manager" | "admin"; photoUrl?: string; phone?: string; address?: string };
+type CartItem = { productId: string; name: string; price: number; quantity: number; image?: string; storeName?: string; unit?: string };
+type AppContextValue = {
+  user: User | null;
+  token: string | null;
+  cart: CartItem[];
+  login: (email: string, password: string) => Promise<User>;
+  googleLogin: (credential: string) => Promise<User>;
+  register: (data: { name: string; email: string; password: string; role: string; photoUrl?: string }) => Promise<void>;
+  notify: (message: string, tone?: "success" | "error") => void;
+  updateUser: (updates: Partial<User>) => void;
+  logout: () => void;
+  addToCart: (item: Omit<CartItem, "quantity">) => void;
+  updateQuantity: (productId: string, quantity: number) => void;
+  clearCart: () => void;
+};
+
+const AppContext = createContext<AppContextValue | null>(null);
+
+export function AppProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<User | null>(() => {
+    if (typeof window === "undefined") return null;
+    const saved = localStorage.getItem("greenbasket_user");
+    return saved ? JSON.parse(saved) as User : null;
+  });
+  const [token, setToken] = useState<string | null>(() => typeof window === "undefined" ? null : localStorage.getItem("greenbasket_token"));
+  const [toast, setToast] = useState<{ message: string; tone: "success" | "error" } | null>(null);
+  const [cart, setCart] = useState<CartItem[]>(() => {
+    if (typeof window === "undefined") return [];
+    const saved = localStorage.getItem("greenbasket_cart");
+    return saved ? JSON.parse(saved) as CartItem[] : [];
+  });
+  const cartHydrated = useRef(false);
+  const skipNextCartSave = useRef(false);
+
+  useEffect(() => {
+    localStorage.setItem("greenbasket_cart", JSON.stringify(cart));
+  }, [cart]);
+
+  useEffect(() => {
+    if (!user) {
+      cartHydrated.current = false;
+      return;
+    }
+    let cancelled = false;
+    api<{ items: CartItem[] }>("/api/cart")
+      .then((data) => {
+        if (cancelled) return;
+        skipNextCartSave.current = true;
+        setCart(data.items || []);
+        cartHydrated.current = true;
+      })
+      .catch(() => { cartHydrated.current = true; });
+    return () => { cancelled = true; };
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!user || !cartHydrated.current) return;
+    if (skipNextCartSave.current) {
+      skipNextCartSave.current = false;
+      return;
+    }
+    void api("/api/cart", { method: "PUT", body: JSON.stringify({ items: cart }) }).catch(() => undefined);
+  }, [cart, user?.id]);
+
+  const notify = (message: string, tone: "success" | "error" = "success") => {
+    setToast({ message, tone });
+    window.setTimeout(() => setToast(null), 3500);
+  };
+
+  const login = async (email: string, password: string) => {
+    const data = await api<{ token: string; user: User }>("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
+    localStorage.setItem("greenbasket_token", data.token);
+    localStorage.setItem("greenbasket_user", JSON.stringify(data.user));
+    document.cookie = `greenbasket_token=${encodeURIComponent(data.token)}; Path=/; SameSite=Lax`;
+    setToken(data.token);
+    setUser(data.user);
+    return data.user;
+  };
+
+  const googleLogin = async (credential: string) => {
+    const data = await api<{ token: string; user: User }>("/api/auth/google", { method: "POST", body: JSON.stringify({ credential }) });
+    localStorage.setItem("greenbasket_token", data.token);
+    localStorage.setItem("greenbasket_user", JSON.stringify(data.user));
+    document.cookie = `greenbasket_token=${encodeURIComponent(data.token)}; Path=/; SameSite=Lax`;
+    setToken(data.token);
+    setUser(data.user);
+    return data.user;
+  };
+
+  const register = async (data: { name: string; email: string; password: string; role: string; photoUrl?: string }) => {
+    await api("/api/auth/register", { method: "POST", body: JSON.stringify({ ...data, role: data.role === "Store Manager" ? "manager" : "customer" }) });
+  };
+
+  const logout = () => {
+    localStorage.removeItem("greenbasket_token");
+    localStorage.removeItem("greenbasket_user");
+    document.cookie = "greenbasket_token=; Path=/; Max-Age=0; SameSite=Lax";
+    setToken(null);
+    setUser(null);
+  };
+
+  const addToCart = (item: Omit<CartItem, "quantity">) => {
+    setCart((current) => {
+      const existing = current.find((entry) => entry.productId === item.productId);
+      if (existing) return current.map((entry) => entry.productId === item.productId ? { ...entry, quantity: entry.quantity + 1 } : entry);
+      return [...current, { ...item, quantity: 1 }];
+    });
+    notify(`${item.name} added to cart`);
+  };
+
+  const updateQuantity = (productId: string, quantity: number) => setCart((current) => {
+    const item = current.find((entry) => entry.productId === productId);
+    if (quantity <= 0) {
+      if (item) notify(`${item.name} removed from cart`);
+      return current.filter((entry) => entry.productId !== productId);
+    }
+    return current.map((entry) => entry.productId === productId ? { ...entry, quantity } : entry);
+  });
+  const clearCart = () => {
+    setCart([]);
+  };
+
+  const updateUser = (updates: Partial<User>) => {
+    setUser((current) => {
+      if (!current) return current;
+      const updated = { ...current, ...updates };
+      localStorage.setItem("greenbasket_user", JSON.stringify(updated));
+      return updated;
+    });
+  };
+
+  const value = useMemo(() => ({ user, token, cart, login, googleLogin, register, notify, updateUser, logout, addToCart, updateQuantity, clearCart }), [user, token, cart]);
+  return (
+    <AppContext.Provider value={value}>
+      {children}
+      {toast && (
+        <div className={`app-toast app-toast-${toast.tone}`} role="status" aria-live="polite">
+          <span className="app-toast-icon" aria-hidden="true">{toast.tone === "success" ? "✓" : "!"}</span>
+          <div className="app-toast-copy">
+            <strong>{toast.tone === "success" ? "Success" : "Something went wrong"}</strong>
+            <span>{toast.message}</span>
+          </div>
+          <button type="button" onClick={() => setToast(null)} aria-label="Dismiss notification">×</button>
+        </div>
+      )}
+    </AppContext.Provider>
+  );
+}
+
+export function useApp() {
+  const context = useContext(AppContext);
+  if (!context) throw new Error("useApp must be used inside AppProvider");
+  return context;
+}
