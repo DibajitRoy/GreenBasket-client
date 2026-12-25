@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 export function proxy(request: NextRequest) {
-  const protectedRoutes = ["/dashboard", "/cart", "/checkout"];
+  const protectedRoutes = ["/dashboard", "/cart", "/checkout", "/products"];
   const isProtected = protectedRoutes.some((route) => request.nextUrl.pathname === route || request.nextUrl.pathname.startsWith(`${route}/`));
   if (isProtected && !request.cookies.has("greenbasket_token")) {
     const loginUrl = new URL("/login", request.url);
@@ -12,5 +12,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/cart/:path*", "/checkout/:path*"],
+  matcher: ["/dashboard/:path*", "/cart/:path*", "/checkout/:path*", "/products/:path*"],
 };

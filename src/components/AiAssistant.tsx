@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { useApp } from "@/components/AppProvider";
 
 type ChatMessage = {
@@ -43,6 +43,10 @@ export default function AiAssistant() {
       });
       setMessages((current) => [...current, { role: "assistant", text: data.reply }]);
     } catch (error) {
+      if (error instanceof ApiError && error.status === 429) {
+        setMessages((current) => [...current, { role: "assistant", text: "AI usage limit reached. Please wait a moment and try again." }]);
+        return;
+      }
       setMessages((current) => [
         ...current,
         { role: "assistant", text: error instanceof Error ? error.message : "The assistant is unavailable" },

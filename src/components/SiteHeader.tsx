@@ -14,11 +14,12 @@ export default function SiteHeader() {
     <header className="site-header">
       <div className="header-inner">
         <Link href="/" className="brand" aria-label="GreenBasket home">
-          <span className="brand-logo"><Image src="/final logo.png" alt="GreenBasket" fill sizes="230px" priority /></span>
+          <span className="brand-logo"><Image src="/brand.svg" alt="GreenBasket" fill sizes="230px" priority /></span>
         </Link>
         <nav className={open ? "nav-links nav-open" : "nav-links"} aria-label="Primary navigation">
           <Link href="/">Home</Link>
           <Link href="/shop">Shop</Link>
+          <Link href="/wishlist">Wishlist</Link>
           <Link href="/#categories">Categories</Link>
           <Link href="/#offers">Offers</Link>
           <Link href="/#benefits">Why us</Link>
@@ -52,6 +53,7 @@ export default function SiteHeader() {
               <Link href="/register" className="signup-link">Sign up</Link>
             </>
           )}
+          {user && <Link href="/dashboard" className="account-link">Dashboard</Link>}
           <Link href="/cart" className="cart-link" aria-label="Shopping cart">
             <svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.6h7.8a2 2 0 0 0 2-1.6L21 7H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
             <span>{cart.reduce((sum, item) => sum + item.quantity, 0)}</span>

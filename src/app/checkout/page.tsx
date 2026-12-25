@@ -10,6 +10,7 @@ export default function CheckoutPage() {
   const { user, cart } = useApp();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("Stripe");
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const total = subtotal + 2.5;
 
@@ -26,14 +27,18 @@ export default function CheckoutPage() {
         body: JSON.stringify({
           items: cart.map((item) => ({ productId: item.productId, quantity: item.quantity })),
           deliveryAddress: { name: form.get("name"), phone: form.get("phone"), address: form.get("address"), city: form.get("city") },
-          paymentMethod: "Stripe",
+          paymentMethod,
         }),
       });
-      const payment = await api<{ paymentUrl: string }>("/api/payments/stripe/create", {
-        method: "POST",
-        body: JSON.stringify({ orderId: order._id }),
-      });
-      window.location.assign(payment.paymentUrl);
+      if (paymentMethod === "Stripe") {
+        const payment = await api<{ paymentUrl: string }>("/api/payments/stripe/create", {
+          method: "POST",
+          body: JSON.stringify({ orderId: order._id }),
+        });
+        window.location.assign(payment.paymentUrl);
+      } else {
+        router.push("/dashboard");
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Checkout failed");
     } finally {
@@ -51,6 +56,11 @@ export default function CheckoutPage() {
           <label htmlFor="phone">Phone number</label><input id="phone" name="phone" placeholder="+880" required />
           <label htmlFor="address">Address</label><input id="address" name="address" placeholder="Street address" required />
           <label htmlFor="city">City</label><input id="city" name="city" placeholder="City" required />
+          <fieldset style={{ border: 0, padding: 0, marginTop: 18 }}>
+            <legend style={{ fontSize: 13, fontWeight: 800, marginBottom: 8 }}>Payment method</legend>
+            <label style={{ display: "flex", gap: 8, margin: "8px 0" }}><input type="radio" name="paymentMethod" value="Stripe" checked={paymentMethod === "Stripe"} onChange={() => setPaymentMethod("Stripe")} /> Stripe</label>
+            <label style={{ display: "flex", gap: 8, margin: "8px 0" }}><input type="radio" name="paymentMethod" value="Cash on Delivery" checked={paymentMethod === "Cash on Delivery"} onChange={() => setPaymentMethod("Cash on Delivery")} /> Cash on Delivery</label>
+          </fieldset>
           {error && <p style={{ color: "#b84b42" }}>{error}</p>}
           <button className="primary-button" type="submit" disabled={loading}>{loading ? "Placing order..." : "Continue to payment"} <span>→</span></button>
         </form>

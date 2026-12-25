@@ -3,133 +3,108 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useApp } from "@/components/AppProvider";
 import { useRouter } from "next/navigation";
-import { api } from "@/lib/api";
 import { motion } from "framer-motion";
+import { Leaf, Lock, Tag, Truck } from "lucide-react";
+import { useApp } from "@/components/AppProvider";
+import WishButton from "@/components/WishButton";
+import HeroBanner from "@/components/HeroBanner";
+import SpecialOffers from "@/components/SpecialOffers";
+import { api } from "@/lib/api";
 
-type ServerProduct = {
-  _id: string;
-  name: string;
-  category: string;
-  unit?: string;
-  price: number;
-  originalPrice?: number;
-  storeName?: string;
-  imageUrl?: string;
-  image?: string;
-  stock?: number;
-};
+type Product = { _id: string; name: string; category: string; unit?: string; price: number; originalPrice?: number; storeName?: string; imageUrl?: string; stock?: number };
 
-const slides = [
-  { title: "Fresh groceries,", accent: "delivered daily.", text: "Discover quality groceries from trusted local stores and enjoy reliable delivery at your convenience.", image: "/banner.png" },
-  { title: "Seasonal produce,", accent: "picked with care.", text: "Shop crisp vegetables and fresh fruit selected for quality, flavor and everyday value.", image: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1600&q=88" },
-  { title: "Your market,", accent: "at your doorstep.", text: "Find everyday essentials, pantry favorites and fresh picks in one simple shopping experience.", image: "https://images.unsplash.com/photo-1543168256-418811576931?auto=format&fit=crop&w=1600&q=88" },
-];
-
+const photo = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=500&q=80`;
 const categories = [
-  ["https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=240&q=80", "Vegetables"],
-  ["https://images.unsplash.com/photo-1619566636858-adf3ef4640b1?auto=format&fit=crop&w=240&q=80", "Fresh Fruits"],
-  ["https://images.unsplash.com/photo-1628088062854-d1870b4553da?auto=format&fit=crop&w=240&q=80", "Dairy & Eggs"],
-  ["https://images.unsplash.com/photo-1544148103-0773bf10d330?auto=format&fit=crop&w=240&q=80", "Beverages"],
-  ["https://images.unsplash.com/photo-1599490659213-e2b9527bd087?auto=format&fit=crop&w=240&q=80", "Snacks"],
-  ["https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=240&q=80", "Bakery"],
-  ["https://images.unsplash.com/photo-1585832770485-e68a5dbfad52?auto=format&fit=crop&w=240&q=80", "Household"],
-  ["https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=240&q=80", "Others"],
+  ["Vegetables", "photo-1540420773420-3366772f4999"], ["Fruit", "photo-1464965911861-746a04b4bca6"],
+  ["Dairy & Eggs", "photo-1628088062854-d1870b4553da"], ["Beverages", "photo-1544148103-0773bf10d330"],
+  ["Snacks", "photo-1599490659213-e2b9527bd087"], ["Bakery", "photo-1509440159596-0249088772ff"],
 ];
+const benefits = [
+  { icon: Leaf, title: "Fresh Products", text: "Carefully selected by local stores." },
+  { icon: Truck, title: "Fast Delivery", text: "Packed well and delivered on time." },
+  { icon: Tag, title: "Affordable Prices", text: "Fair prices and regular discounts." },
+  { icon: Lock, title: "Secure Payment", text: "Pay by card or cash on delivery." },
+];
+const steps = [
+  ["Choose your groceries", "Browse stores and add items to your cart."],
+  ["Check out", "Add your address and pick a payment method."],
+  ["Receive your order", "Track the status until it reaches your door."],
+];
+const reveal = { initial: { opacity: 0, y: 20 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true }, transition: { duration: 0.4 } };
 
-export default function Home() {
-  const { user, addToCart } = useApp();
+export default function HomePage() {
   const router = useRouter();
-  const [slide, setSlide] = useState(0);
-  const [featured, setFeatured] = useState<ServerProduct[]>([]);
+  const { user, addToCart } = useApp();
+  const [products, setProducts] = useState<Product[] | null>(null);
 
   useEffect(() => {
-    const timer = window.setInterval(() => setSlide((current) => (current + 1) % slides.length), 6000);
-    return () => window.clearInterval(timer);
+    api<{ items: Product[] }>("/api/products?limit=8").then((d) => setProducts(d.items)).catch(() => setProducts([]));
   }, []);
-
-  useEffect(() => {
-    api<{ items: ServerProduct[] }>("/api/products?page=1&limit=4")
-      .then((data) => setFeatured(data.items || []))
-      .catch(() => setFeatured([]));
-  }, []);
-
-  const activeSlide = slides[slide];
 
   return (
-    <main className="gb-home">
-      <section className="gb-hero">
-        <div className="gb-hero-copy">
-          <p className="gb-kicker"><i /> Fresh · Healthy · Convenient</p>
-          <motion.h1 key={slide} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .35 }}>
-            {activeSlide.title}<br /><span>{activeSlide.accent}</span>
-          </motion.h1>
-          <p>{activeSlide.text}</p>
-          <Link href="/shop" className="gb-primary">Shop groceries <b>→</b></Link>
-          <div className="gb-slider-dots" aria-label="Choose hero slide">
-            {slides.map((item, index) => <button type="button" key={item.title} className={slide === index ? "active" : ""} onClick={() => setSlide(index)} aria-label={`Show slide ${index + 1}`} />)}
-          </div>
-        </div>
-        <motion.div key={activeSlide.image} className="gb-hero-art" initial={{ opacity: .55, scale: 1.025 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: .45 }}>
-          <Image src={activeSlide.image} alt="Fresh groceries" fill sizes="55vw" priority />
-        </motion.div>
-      </section>
+    <div className="home">
+      <HeroBanner />
 
-      <section id="categories" className="gb-categories" aria-label="Shop by category">
-        {categories.map(([image, name]) => (
-          <Link href="/shop" key={name}>
-            <span><Image src={image} alt="" width={72} height={72} unoptimized /></span>
-            <strong>{name}</strong>
-          </Link>
-        ))}
-      </section>
-
-      <section id="offers" className="gb-featured">
-        <div className="gb-section-heading">
-          <div><p>Handpicked for you</p><h2>Featured products</h2></div>
-          <Link href="/shop">View all products <b>→</b></Link>
-        </div>
-        <div className="gb-featured-grid">
-          {featured.map((product) => (
-            <article className="gb-product-card" key={product._id}>
-              <Link href={`/products/${product._id}`} className="gb-product-image">
-                {product.originalPrice && product.originalPrice > product.price && <span>Offer</span>}
-                <Image src={product.imageUrl || product.image || "/next.svg"} alt={product.name} fill sizes="(max-width: 700px) 50vw, 25vw" />
-              </Link>
-              <div className="gb-product-info">
-                <p>{product.storeName || "GreenBasket Store"}</p>
-                <h3><Link href={`/products/${product._id}`}>{product.name}</Link></h3>
-                <div className="gb-product-price"><strong>${product.price.toFixed(2)}</strong>{product.originalPrice && product.originalPrice > product.price && <del>${product.originalPrice.toFixed(2)}</del>}</div>
-                <button type="button" aria-label={`Add ${product.name} to cart`} onClick={() => {
-                  if (!user) { router.push(`/login?redirect=/products/${product._id}`); return; }
-                  addToCart({ productId: product._id, name: product.name, price: product.price, image: product.imageUrl || product.image, storeName: product.storeName, unit: product.unit });
-                }}>Add to cart</button>
-              </div>
-            </article>
+      <motion.section {...reveal} id="benefits">
+        <div className="section-head"><h2>Why Choose GreenBasket?</h2></div>
+        <div className="why-grid">
+          {benefits.map(({ icon: Icon, title, text }) => (
+            <article key={title}><i><Icon size={26} aria-hidden="true" /></i><h3>{title}</h3><p>{text}</p></article>
           ))}
-          <article className="gb-special-offer">
-            <div>
-              <p>Seasonal offer</p>
-              <h2>Fresh deals,<br />up to <strong>30% off</strong></h2>
-              <span>On fruits and vegetables</span>
-              <Link href="/shop">Shop offer <b>→</b></Link>
-            </div>
-            <Image src="https://images.unsplash.com/photo-1619566636858-adf3ef4640b1?auto=format&fit=crop&w=560&q=85" alt="" fill sizes="260px" />
-          </article>
         </div>
-      </section>
-
-      <motion.section id="about" className="gb-benefits" initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .25 }} transition={{ duration: .45 }}>
-        {[
-          ["01", "Fast home delivery", "Carefully packed and delivered on time."],
-          ["02", "Secure checkout", "Clear, protected payment experiences."],
-          ["03", "Fresh quality", "Products selected for freshness."],
-          ["04", "Helpful support", "Assistance whenever you need it."],
-        ].map(([number, title, text]) => (
-          <div key={number}><span>{number}</span><p><strong>{title}</strong><small>{text}</small></p></div>
-        ))}
       </motion.section>
-    </main>
+
+      <motion.section {...reveal}>
+        <div className="section-head"><h2>Featured products</h2><Link href="/shop">View all products</Link></div>
+        <div className="product-grid">
+          {!products && [1, 2, 3, 4].map((n) => <div key={n} className="skeleton skeleton-card" />)}
+          {products?.map((p) => {
+            const off = p.originalPrice && p.originalPrice > p.price ? Math.round((1 - p.price / p.originalPrice) * 100) : 0;
+            return (
+              <article className="product-card" key={p._id}>
+                <WishButton product={p} />
+                <Link href={`/products/${p._id}`} className="product-image">
+                  {off > 0 && <span className="discount-tag">-{off}%</span>}
+                  <Image src={p.imageUrl || "/next.svg"} alt={p.name} fill sizes="(max-width: 700px) 100vw, 25vw" />
+                </Link>
+                <div className="product-info">
+                  <p className="product-store">{p.storeName}</p>
+                  <h3>{p.name}</h3>
+                  <p className="product-meta">{p.category} · {p.unit || "unit"} · {p.stock ? "In stock" : "Out of stock"}</p>
+                  <div className="price"><strong>${p.price.toFixed(2)}</strong>{off > 0 && <del>${p.originalPrice!.toFixed(2)}</del>}</div>
+                  <button type="button" className="primary-button" disabled={!p.stock} onClick={() => {
+                    if (!user) { router.push("/login?redirect=/"); return; }
+                    addToCart({ productId: p._id, name: p.name, price: p.price, image: p.imageUrl, storeName: p.storeName, unit: p.unit });
+                  }}>Add to Cart</button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+        {products?.length === 0 && <div className="empty-state"><h2>No products available</h2></div>}
+      </motion.section>
+
+      <div id="offers" className="offers"><SpecialOffers /></div>
+
+      <motion.section {...reveal} id="categories">
+        <div className="section-head"><h2>Shop by category</h2></div>
+        <div className="cat-row">
+          {categories.map(([name, id]) => (
+            <Link href="/shop" key={name} className="cat"><Image src={photo(id)} alt={name} width={500} height={300} /><span>{name}</span></Link>
+          ))}
+        </div>
+      </motion.section>
+
+      <motion.section {...reveal}>
+        <div className="section-head"><h2>How it works</h2></div>
+        <div className="info-grid steps">{steps.map(([t, d], i) => <article key={t}><b>{i + 1}</b><h3>{t}</h3><p>{d}</p></article>)}</div>
+      </motion.section>
+
+      <motion.section {...reveal} className="cta">
+        <div><h2>Ready to fill your basket?</h2><p>Order today from stores near you.</p></div>
+        <Link href="/shop" className="primary-button">Shop Now</Link>
+      </motion.section>
+    </div>
   );
 }

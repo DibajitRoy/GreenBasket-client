@@ -1,16 +1,38 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import Script from "next/script";
+import { useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/components/AppProvider";
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { register, notify } = useApp();
+  const { register, googleLogin, notify } = useApp();
+  const googleButtonRef = useRef<HTMLDivElement>(null);
+  const googleClientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  function initializeGoogle() {
+    if (!googleClientId || !googleButtonRef.current) return;
+    const google = (window as unknown as { google?: { accounts?: { id?: { initialize: (options: { client_id: string; callback: (response: { credential: string }) => void }) => void; renderButton: (element: HTMLElement, options: Record<string, string | boolean>) => void } } } }).google;
+    google?.accounts?.id?.initialize({
+      client_id: googleClientId,
+      callback: async (response) => {
+        try {
+          await googleLogin(response.credential);
+          notify("Google sign-in successful");
+          router.push("/dashboard");
+        } catch (err) {
+          notify(err instanceof Error ? err.message : "Google sign-in failed", "error");
+        }
+      },
+    });
+    google?.accounts?.id?.renderButton(googleButtonRef.current, { theme: "outline", size: "large", text: "signup_with", shape: "rectangular", width: "320" });
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -46,6 +68,7 @@ export default function RegisterPage() {
 
   return (
     <main className="auth-page gb-auth-page">
+      {googleClientId && <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" onLoad={initializeGoogle} />}
       <section className="gb-auth-shell" aria-label="Create GreenBasket account">
         <aside className="gb-auth-aside">
           <p>GreenBasket</p>
@@ -80,6 +103,8 @@ export default function RegisterPage() {
           </div>
           {error && <p className="gb-auth-error" role="alert">{error}</p>}
           <button className="gb-auth-submit" type="submit" disabled={loading}>{loading ? "Creating account…" : "Create account"} <b>→</b></button>
+          <div ref={googleButtonRef} className="gb-google-register" />
+          {!googleClientId && <button className="google-button" type="button" disabled>Google sign-up not configured</button>}
           <p className="gb-auth-switch">Already have an account? <a href="/login">Sign in</a></p>
         </form>
       </section>

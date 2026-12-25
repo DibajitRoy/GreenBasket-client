@@ -23,24 +23,48 @@ type AppContextValue = {
 const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<User | null>(() => {
-    if (typeof window === "undefined") return null;
-    const saved = localStorage.getItem("greenbasket_user");
-    return saved ? JSON.parse(saved) as User : null;
-  });
-  const [token, setToken] = useState<string | null>(() => typeof window === "undefined" ? null : localStorage.getItem("greenbasket_token"));
+  // Server and first client render must match, so browser storage is read only after mount.
+  const [user, setUser] = useState<User | null>(null);
+  const [token, setToken] = useState<string | null>(null);
   const [toast, setToast] = useState<{ message: string; tone: "success" | "error" } | null>(null);
-  const [cart, setCart] = useState<CartItem[]>(() => {
-    if (typeof window === "undefined") return [];
-    const saved = localStorage.getItem("greenbasket_cart");
-    return saved ? JSON.parse(saved) as CartItem[] : [];
-  });
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [ready, setReady] = useState(false);
   const cartHydrated = useRef(false);
   const skipNextCartSave = useRef(false);
 
   useEffect(() => {
-    localStorage.setItem("greenbasket_cart", JSON.stringify(cart));
-  }, [cart]);
+    const timer = window.setTimeout(() => {
+      try {
+        const savedUser = localStorage.getItem("greenbasket_user");
+        const savedCart = localStorage.getItem("greenbasket_cart");
+        setUser(savedUser ? JSON.parse(savedUser) as User : null);
+        setToken(localStorage.getItem("greenbasket_token"));
+        setCart(savedCart ? JSON.parse(savedCart) as CartItem[] : []);
+      } catch {
+        localStorage.removeItem("greenbasket_user");
+        localStorage.removeItem("greenbasket_cart");
+      }
+      setReady(true);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (ready) localStorage.setItem("greenbasket_cart", JSON.stringify(cart));
+  }, [cart, ready]);
+
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    api<User>("/api/auth/me")
+      .then((profile) => {
+        if (cancelled) return;
+        setUser(profile);
+        localStorage.setItem("greenbasket_user", JSON.stringify(profile));
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [token]);
 
   useEffect(() => {
     if (!user) {
@@ -77,7 +101,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const data = await api<{ token: string; user: User }>("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
     localStorage.setItem("greenbasket_token", data.token);
     localStorage.setItem("greenbasket_user", JSON.stringify(data.user));
-    document.cookie = `greenbasket_token=${encodeURIComponent(data.token)}; Path=/; SameSite=Lax`;
+    document.cookie = `greenbasket_token=${encodeURIComponent(data.token)}; Path=/; Max-Age=604800; SameSite=Lax`;
     setToken(data.token);
     setUser(data.user);
     return data.user;
@@ -87,7 +111,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const data = await api<{ token: string; user: User }>("/api/auth/google", { method: "POST", body: JSON.stringify({ credential }) });
     localStorage.setItem("greenbasket_token", data.token);
     localStorage.setItem("greenbasket_user", JSON.stringify(data.user));
-    document.cookie = `greenbasket_token=${encodeURIComponent(data.token)}; Path=/; SameSite=Lax`;
+    document.cookie = `greenbasket_token=${encodeURIComponent(data.token)}; Path=/; Max-Age=604800; SameSite=Lax`;
     setToken(data.token);
     setUser(data.user);
     return data.user;
@@ -139,6 +163,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   return (
     <AppContext.Provider value={value}>
       {children}
+      {!ready && (
+        <div role="status" style={{ position: "fixed", inset: 0, zIndex: 100, background: "#f6f8f6", display: "grid", placeContent: "center", justifyItems: "center", gap: 14 }}>
+          <span className="loading loading-spinner loading-lg" style={{ color: "#2d7048" }} />
+          <strong style={{ color: "#163b2b", fontSize: 20 }}>GreenBasket</strong>
+        </div>
+      )}
       {toast && (
         <div className={`app-toast app-toast-${toast.tone}`} role="status" aria-live="polite">
           <span className="app-toast-icon" aria-hidden="true">{toast.tone === "success" ? "✓" : "!"}</span>

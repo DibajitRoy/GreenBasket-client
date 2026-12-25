@@ -14,14 +14,15 @@ export default function ForgotPasswordPage() {
     setMessage("");
     setError("");
     setLoading(true);
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     try {
       const data = await api<{ message: string; resetUrl?: string }>("/api/auth/forgot-password", {
         method: "POST",
         body: JSON.stringify({ email: String(form.get("email")) }),
       });
       setMessage(data.resetUrl ? `${data.message} Development reset link: ${data.resetUrl}` : data.message);
-      event.currentTarget.reset();
+      formElement.reset();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Password reset failed");
     } finally {
