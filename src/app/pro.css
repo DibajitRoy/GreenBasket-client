@@ -148,7 +148,7 @@ h1,h2,h3 { color:#1f2419; }
 
 /* ===== Fresh delivery theme ===== */
 :root { --forest:#1e3a2c; --green:#2f7a4b; --lime:#ffab00; --lime-soft:#e6f5e1; --line:#e0ecdc; }
-body, main:not(:has(.home)) { background:#f4fbf1; }
+body, main:not(:has(.home:not([style*="display"]))) { background:#f4fbf1; }
 .site-header { background:#fff; }
 .site-header::after { display:none; }
 .primary-button, .auth-card .primary-button, .cart-summary .primary-button { background:var(--lime)!important; color:#1f2419!important; }
@@ -191,7 +191,7 @@ body, main:not(:has(.home)) { background:#f4fbf1; }
 
 /* ===== Marketplace layout: white, lime, deep green ===== */
 :root { --forest:#10240f; --green:#2e7d1f; --lime:#8ef23c; --lime-soft:#effde3; --line:#e4ebe0; --ink:#10240f; }
-body, main:not(:has(.home)) { background:#f7faf5; }
+body, main:not(:has(.home:not([style*="display"]))) { background:#f7faf5; }
 .hb-search button, .hb-dots button.active { background:var(--lime); }
 .primary-button { border-radius:8px !important; }
 .signup-link { background:var(--lime); border-color:var(--lime); color:var(--forest); border-radius:8px; }
@@ -214,11 +214,11 @@ body, main:not(:has(.home)) { background:#f7faf5; }
 
 /* ===== Full-screen banner with the navbar on top ===== */
 main { overflow-x:clip; }
-body:has(.home) { position:relative; }
-body:has(.home) .site-header { position:absolute; left:0; right:0; top:0; background:linear-gradient(#000a,#0000); border:0; }
-body:has(.home) .header-inner nav a, body:has(.home) .header-actions > a, body:has(.home) .header-actions > a * { color:#fff; }
-body:has(.home) .header-actions svg { color:#fff; }
-body:has(.home) .header-inner img[src*="logo"] { content:url("/logo-white.png"); }
+body:has(.home:not([style*="display"])) { position:relative; }
+body:has(.home:not([style*="display"])) .site-header { position:absolute; left:0; right:0; top:0; background:linear-gradient(#000a,#0000); border:0; }
+body:has(.home:not([style*="display"])) .header-inner nav a, body:has(.home:not([style*="display"])) .header-actions > a, body:has(.home:not([style*="display"])) .header-actions > a * { color:#fff; }
+body:has(.home:not([style*="display"])) .header-actions svg { color:#fff; }
+body:has(.home:not([style*="display"])) .header-inner img[src*="logo"] { content:url("/logo-white.png"); }
 .header-inner img[src*="logo"], .gb-footer img[src*="logo"] { object-fit:contain; object-position:left; }
 .gb-footer *:has(> img[src*="logo"]) { background:transparent !important; }
 .home { padding-top:0; }
@@ -250,67 +250,73 @@ body:has(.home) .header-inner img[src*="logo"] { content:url("/logo-white.png");
   .hb::after { background:#06210faa; }
   .why-grid { grid-template-columns:1fr; }
   .why-grid article { border-right:0; border-bottom:1px solid var(--line); }
-  body:has(.home) .header-inner nav a { color:inherit; }
+  body:has(.home:not([style*="display"])) .header-inner nav a { color:inherit; }
 }
 
 /* Fixes: logo box, search pill, category width */
 .brand-logo, .footer-logo { background:transparent !important; }
-body:has(.home) .header-actions > .search-link { background:#ffffff1f; border:1px solid #ffffff55; color:#fff; }
-body:has(.home) .header-actions > .signup-link { background:var(--lime); color:var(--forest); }
-body:has(.home) .header-actions svg { stroke:#fff; }
+body:has(.home:not([style*="display"])) .header-actions > .search-link { background:#ffffff1f; border:1px solid #ffffff55; color:#fff; }
+body:has(.home:not([style*="display"])) .header-actions > .signup-link { background:var(--lime); color:var(--forest); }
+body:has(.home:not([style*="display"])) .header-actions svg { stroke:#fff; }
 .hb-text .hb-search { max-width:420px; }
-/* Show the whole delivery man, below the navbar */
-.hb:has(img[src*="hero-man"]) {
-  background: linear-gradient(90deg, #0f5222 45%, #3f8f35);
-}
-.hb img.hb-media[src*="hero-man"] {
-  top: auto;
-  left: auto;
-  right: 0;
-  bottom: 0;
-  width: auto;
-  max-width: none;
-  height: calc(100% - 90px);
-  -webkit-mask-image: linear-gradient(90deg, #0000, #000 22%);
-  mask-image: linear-gradient(90deg, #0000, #000 22%);
-}
 
-@media (max-width: 900px) {
-  .hb img.hb-media[src*="hero-man"] {
-    height: 100%;
-    width: 100%;
-    object-fit: cover;
-    object-position: 75% top;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-}
-/* Checkout: payment options as selectable cards */
-.auth-card fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-.auth-card fieldset label {
-  display: flex !important;
-  align-items: center;
-  gap: 12px !important;
-  margin: 0 !important;
-  padding: 16px;
-  border: 1.5px solid var(--line);
-  border-radius: 10px;
-  font-size: 14px;
-  cursor: pointer;
-}
-.auth-card fieldset label:has(input:checked) { border-color: var(--green); background: var(--lime-soft); }
-.auth-card input[type="radio"] {
-  width: 18px !important;
-  height: 18px !important;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  flex: none;
-  accent-color: var(--green);
-}
+/* Show the whole delivery man, below the navbar */
+.hb:has(img[src*="hero-man"]) { background:linear-gradient(90deg,#0f5222 45%,#3f8f35); }
+.hb img.hb-media[src*="hero-man"] { top:auto; left:auto; right:0; bottom:0; width:auto; max-width:none; height:calc(100% - 90px); -webkit-mask-image:linear-gradient(90deg,#0000,#000 22%); mask-image:linear-gradient(90deg,#0000,#000 22%); }
+@media (max-width:900px) { .hb img.hb-media[src*="hero-man"] { height:100%; width:100%; object-fit:cover; object-position:75% top; -webkit-mask-image:none; mask-image:none; } }
+
+/* Checkout */
+.auth-card fieldset { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+.auth-card fieldset label { display:flex !important; align-items:center; gap:12px !important; margin:0 !important; padding:16px; border:1.5px solid var(--line); border-radius:10px; font-size:14px; }
+.auth-card fieldset label:has(input:checked) { border-color:var(--green); background:var(--lime-soft); }
+.auth-card input[type="radio"] { width:18px !important; height:18px !important; min-height:0; margin:0; padding:0; flex:none; accent-color:var(--green); }
+.cart-summary { background:#fff; border:1px solid var(--line); border-radius:14px; padding:24px; }
+.cart-summary h2 { margin:0 0 12px; }
+.summary-row { display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid var(--line); }
+.summary-total { border-bottom:0; font-size:19px; font-weight:700; }
+
+/* Edge-to-edge banner, centred sections */
+.home { max-width:none; padding-inline:0; }
+.home > * { width:min(1192px, calc(100% - 48px)); margin-inline:auto; }
+.home > .hb { width:100%; margin:0; }
+/* Round profile photo, readable dropdowns */
+.profile-button { position:relative; width:40px; height:40px; padding:0; overflow:hidden; border-radius:50% !important; }
+.profile-button img { object-fit:cover; border-radius:50%; }
+select { color-scheme:light; }
+option { background:#fff; color:#10240f; }
 
 /* Order summary */
 .cart-summary { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
 .cart-summary h2 { margin: 0 0 12px; }
 .summary-row { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
 .summary-total { border-bottom: 0; font-size: 19px; font-weight: 700; }
+/* Keep the home navbar on screen while scrolling */
+body:has(.home:not([style*="display"])) .site-header {
+  position: fixed;
+  background: #10240fe6;
+  
+}
+
+/* Transparent at the top, dark after scrolling (where the browser supports it) */
+@supports (animation-timeline: scroll()) {
+  @keyframes nav-solid {
+    from { background-color: transparent; }
+    to { background-color: #10240ff2; }
+  }
+  body:has(.home:not([style*="display"])) .site-header {
+    background: linear-gradient(#0008, #0000);
+    animation: nav-solid linear both;
+    animation-timeline: scroll();
+    animation-range: 0 160px;
+  }
+}
+
+/* Stop section titles hiding under the navbar */
+html { scroll-padding-top: 90px; }
+/* Blend the top and left edges of the delivery photo into the green */
+.hb img.hb-media[src*="hero-man"] {
+  -webkit-mask-image: linear-gradient(90deg, #0000, #000 30%), linear-gradient(180deg, #0000, #000 22%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, #0000, #000 30%), linear-gradient(180deg, #0000, #000 22%);
+  mask-composite: intersect;
+}
