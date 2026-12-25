@@ -14,7 +14,7 @@ export default function SiteHeader() {
     <header className="site-header">
       <div className="header-inner">
         <Link href="/" className="brand" aria-label="GreenBasket home">
-          <span className="brand-logo"><Image src="/brand.svg" alt="GreenBasket" fill sizes="230px" priority /></span>
+          <span className="brand-logo"><Image src="/logo-h.png" alt="GreenBasket" fill sizes="230px" priority /></span>
         </Link>
         <nav className={open ? "nav-links nav-open" : "nav-links"} aria-label="Primary navigation">
           <Link href="/">Home</Link>

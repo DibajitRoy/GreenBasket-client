@@ -8,7 +8,7 @@ export default function SiteFooter() {
     <footer className="gb-footer">
       <div className="gb-footer-inner">
         <div className="gb-footer-brand">
-          <Link href="/" className="footer-logo" aria-label="GreenBasket home"><Image src="/brand.svg" alt="GreenBasket" fill sizes="220px" /></Link>
+          <Link href="/" className="footer-logo" aria-label="GreenBasket home"><Image src="/logo-white.png" alt="GreenBasket" fill sizes="220px" /></Link>
           <p>Fresh groceries, honest prices and reliable delivery from trusted local stores.</p>
         </div>
         <div><h3>Shop</h3><Link href="/shop">All products</Link><Link href="/shop">Fresh vegetables</Link><Link href="/shop">Fruit & berries</Link><Link href="/shop">Special offers</Link></div>
