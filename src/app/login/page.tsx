@@ -35,7 +35,7 @@ export default function LoginPage() {
         setLoading(true);
         try {
           await googleLogin(response.credential);
-          router.push(searchParams.get("redirect") || "/dashboard");
+          router.push(searchParams.get("redirect") || "/");
         } catch (err) {
           setError(err instanceof Error ? err.message : "Google login failed");
         } finally {
@@ -61,7 +61,7 @@ export default function LoginPage() {
     try {
       await login(String(form.get("email")), String(form.get("password")));
       notify("Login successful");
-      router.push(searchParams.get("redirect") || "/dashboard");
+      router.push(searchParams.get("redirect") || "/");
     } catch (err) {
       const message = err instanceof Error ? err.message : "Login failed";
       setError(message);

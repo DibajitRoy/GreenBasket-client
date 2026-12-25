@@ -252,3 +252,65 @@ body:has(.home) .header-inner img[src*="logo"] { content:url("/logo-white.png");
   .why-grid article { border-right:0; border-bottom:1px solid var(--line); }
   body:has(.home) .header-inner nav a { color:inherit; }
 }
+
+/* Fixes: logo box, search pill, category width */
+.brand-logo, .footer-logo { background:transparent !important; }
+body:has(.home) .header-actions > .search-link { background:#ffffff1f; border:1px solid #ffffff55; color:#fff; }
+body:has(.home) .header-actions > .signup-link { background:var(--lime); color:var(--forest); }
+body:has(.home) .header-actions svg { stroke:#fff; }
+.hb-text .hb-search { max-width:420px; }
+/* Show the whole delivery man, below the navbar */
+.hb:has(img[src*="hero-man"]) {
+  background: linear-gradient(90deg, #0f5222 45%, #3f8f35);
+}
+.hb img.hb-media[src*="hero-man"] {
+  top: auto;
+  left: auto;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  max-width: none;
+  height: calc(100% - 90px);
+  -webkit-mask-image: linear-gradient(90deg, #0000, #000 22%);
+  mask-image: linear-gradient(90deg, #0000, #000 22%);
+}
+
+@media (max-width: 900px) {
+  .hb img.hb-media[src*="hero-man"] {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+    object-position: 75% top;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+/* Checkout: payment options as selectable cards */
+.auth-card fieldset { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.auth-card fieldset label {
+  display: flex !important;
+  align-items: center;
+  gap: 12px !important;
+  margin: 0 !important;
+  padding: 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.auth-card fieldset label:has(input:checked) { border-color: var(--green); background: var(--lime-soft); }
+.auth-card input[type="radio"] {
+  width: 18px !important;
+  height: 18px !important;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  flex: none;
+  accent-color: var(--green);
+}
+
+/* Order summary */
+.cart-summary { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 24px; }
+.cart-summary h2 { margin: 0 0 12px; }
+.summary-row { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.summary-total { border-bottom: 0; font-size: 19px; font-weight: 700; }
