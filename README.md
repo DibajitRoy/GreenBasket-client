@@ -1,18 +1,32 @@
-# GreenBasket
+# GreenBasket – Smart Grocery Marketplace & Delivery System
 
-GreenBasket is a responsive smart grocery marketplace and delivery-system client built with Next.js.
+GreenBasket is an online grocery ordering and delivery platform that connects customers with local grocery stores. Customers browse and order groceries, store managers run their own store, and administrators oversee the whole platform.
 
-## Features
+**Live site:** https://green-basket-client-pi.vercel.app  
+**Live API:** https://green-basket-server-theta.vercel.app  
 
-- Responsive grocery-focused home page
-- Hero carousel, categories, featured products and special offers
-- Searchable and filterable shop page
-- Product detail routes
-- Login and registration forms
-- Shopping cart and checkout layouts
-- Customer dashboard
-- Loading, error and 404 states
-- API-ready product and layout structure
+## Key features
+
+- Email/password registration and login (custom JWT) and Google sign-in, with Customer and Store Manager roles
+- Shop page with search, category, price range, stock filter, sorting and pagination
+- Product details, cart with quantity controls, wishlist and checkout
+- Stripe payment or Cash on Delivery
+- Customer dashboard: order statistics, order history, cancellation and profile
+- Store Manager dashboard: product management, stock, order status and sales
+- Admin dashboard: managers, stores, orders, transactions and charts
+- AI grocery assistant powered by Google Gemini
+- Responsive design with animations, loading states, empty states and error pages
+
+## npm packages used
+
+| Package | Use |
+|---|---|
+| next, react, react-dom | App framework and UI |
+| typescript | Type safety |
+| tailwindcss, daisyui | Styling |
+| framer-motion | Animations |
+| lucide-react | Icons |
+| recharts | Dashboard charts |
 
 ## Run locally
 
@@ -21,16 +35,16 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+Open http://localhost:3000. The API server must also be running.
 
-## NPM packages
+Create a `.env` file:
 
-- next
-- react
-- react-dom
-- better-auth
-- mongodb
-- framer-motion
-- tailwindcss
-- typescript
-- eslint
+| Variable | Purpose |
+|---|---|
+| `NEXT_PUBLIC_API_URL` | API base URL, for example `http://localhost:5000` |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Google sign-in client ID |
+
+## Repositories
+
+- Client: https://github.com/DibajitRoy/GreenBasket-client
+- Server: https://github.com/DibajitRoy/GreenBasket-server
